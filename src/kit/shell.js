@@ -29,7 +29,7 @@ export class Shell {
   // o: { id, logo, tag, lobby, hud, lobbyName, mark, manual(input, shell, dt) }   game: { start, frame, lobby, pause, quit }
   constructor(o) {
     this.o = o; $('ui').innerHTML = MARKUP(o); this.stage = new Stage($('view')); this.body = new Body(); this.key = new Set(); this.points = new Map(); this.tapped = []; this.screen = ''; this.source = null;
-    this.tracker = new Tracker((d, a, t) => this.body.update(d, a, t), k => { this.loading = k; }); this.tracker.calm = () => this.screen !== 'hud';
+    this.tracker = new Tracker((d, a, t) => this.body.update(d, a, t), k => { this.loading = k; }); this.tracker.calm = () => ['frame', 'lobby'].includes(this.screen);
     this.host = new Host(o.id, (d, a, t) => { this.body.update(d, a, t); if (this.screen === 'phone') { this.source = 'phone'; this.line(); } }, (s, why) => this.phoneState(s, why));
     this.input = { hands: [blankHand(-1), blankHand(1)], off: { x: 0, y: 0 }, present: true, taps: [], keys: this.key, points: this.points };
     this.save = {}; try { this.save = JSON.parse(localStorage.getItem(o.id)) || {}; } catch { /* first visit */ }
@@ -130,7 +130,7 @@ export class Shell {
     if (k >= 1) { this.both = -1; snd.pick(); main.click(); return; }
     if (!c || up) { this.spot = null; H.style.opacity = 0; this.dwell = 0; this.hot?.classList.remove('hot'); this.hot = null; return; } this.cur ??= { ...c }; this.cur.x = mix(this.cur.x, c.x, ease(14, dt)); this.cur.y = mix(this.cur.y, c.y, ease(14, dt)); const x = this.cur.x * innerWidth, y = this.cur.y * innerHeight; H.style.opacity = 1; H.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
     // After a press (spot), the pointer has to move away before it can press again
-    const el = this.near(x, y); this.fresh = Math.max(0, (this.fresh || 0) - dt); if (this.spot && Math.hypot(x - this.spot[0], y - this.spot[1]) > innerHeight * 0.09) this.spot = null; if (el !== this.hot) { this.hot?.classList.remove('hot'); el?.classList.add('hot'); if (el) snd.hover(); this.hot = el; this.dwell = 0; } if (el && !this.fresh && !this.spot) this.dwell += dt; $('ring').style.strokeDashoffset = 252 * (1 - clamp(this.dwell / 1.05, 0, 1)); if (el && this.dwell > 1.05) { this.dwell = 0; this.spot = [x, y]; el.click(); }
+    const el = this.near(x, y); this.fresh = Math.max(0, (this.fresh || 0) - dt); this.hush = Math.max(0, (this.hush || 0) - dt); if (this.hush) this.spot = [x, y]; else if (this.spot && Math.hypot(x - this.spot[0], y - this.spot[1]) > innerHeight * 0.09) this.spot = null; if (el !== this.hot) { this.hot?.classList.remove('hot'); el?.classList.add('hot'); if (el) snd.hover(); this.hot = el; this.dwell = 0; } if (el && !this.fresh && !this.spot) this.dwell += dt; $('ring').style.strokeDashoffset = 252 * (1 - clamp(this.dwell / 1.05, 0, 1)); if (el && this.dwell > 1.05) { this.dwell = 0; this.spot = [x, y]; this.hush = 0.7; el.click(); }
   }
 }
 export { snd, clamp, mix, ease, TV, PHONE };

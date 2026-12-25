@@ -36,9 +36,9 @@ export class Tracker {
     w.onmessage = ({ data }) => { if (data.type !== 'pose') return; this.busy = false; this.found = !!data.d; this.judge(data.ms); if (this.running) this.onPose(data.d, data.aspect, data.t); };
   }
   // Slow processor: try the graphics chip once. Its first frame can take many seconds, so it warms up beside
-  // the working tracker and only takes over after proving it is quicker and sees the player just as well. calm() keeps the start of this out of a match.
+  // the working tracker and only takes over after proving it is quicker and sees the player just as well. calm() keeps the start of this to the first menus.
   judge(ms) {
-    if (this.tried) return; const c = this.costs ??= []; c.push(ms); if (c.length > 45) c.shift(); if (c.length < 45 || this.calm?.() === false) return; this.tried = true; const slow = middle(c.slice(15)); if (slow > 45) this.tryChip(slow).catch(() => {});
+    if (this.tried) return; const c = this.costs ??= []; c.push(ms); if (c.length > 22) c.shift(); if (c.length < 22 || this.calm?.() === false) return; this.tried = true; const slow = middle(c.slice(8)); if (slow > 45) this.tryChip(slow).catch(() => {});
   }
   async tryChip(slow) {
     const w = await this.spawn('GPU'), ms = []; let n = 0, missed = 0; const drop = () => { this.spare = null; w.terminate(); };

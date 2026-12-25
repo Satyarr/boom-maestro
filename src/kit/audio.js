@@ -13,11 +13,11 @@ class Sound {
   get now() { return this.ctx ? this.ctx.currentTime : performance.now() / 1000; }
   duck(v, s = 0.3) { if (this.ctx) this.music.gain.setTargetAtTime(v, this.ctx.currentTime, s); }
   // One shaped note. f can glide to `to`; cut is a low-pass that can glide to `cutTo`.
-  tone({ f = 440, to, at = this.now, dur = 0.3, type = 'sine', vol = 0.2, attack = 0.004, hold = 0, cut, cutTo, q = 1, wet = 0, bus = this.fx, det = 0, pan = 0 }) {
+  tone({ f = 440, to, at = this.now, dur = 0.3, type = 'sine', vol = 0.2, attack = 0.004, hold = 0, cut, cutTo, q = 1, wet = 0, bus = this.fx, det = 0, pan = 0 }) { if (!(vol > 0.0005)) return;
     const c = this.ctx; if (!c) return; at = Math.max(at, c.currentTime); const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur); o.detune.value = det;
     g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); if (hold) g.gain.setValueAtTime(vol, at + attack + hold); g.gain.exponentialRampToValueAtTime(0.0001, at + attack + hold + dur); this.route(o, g, { at, dur: attack + hold + dur, cut, cutTo, q, wet, bus, pan }); o.start(at); o.stop(at + attack + hold + dur + 0.05);
   }
-  noise({ at = this.now, dur = 0.2, vol = 0.2, attack = 0.002, cut = 2000, cutTo, q = 1, kind = 'bandpass', wet = 0, bus = this.fx, pan = 0 }) {
+  noise({ at = this.now, dur = 0.2, vol = 0.2, attack = 0.002, cut = 2000, cutTo, q = 1, kind = 'bandpass', wet = 0, bus = this.fx, pan = 0 }) { if (!(vol > 0.0005)) return;
     const c = this.ctx; if (!c) return; at = Math.max(at, c.currentTime); const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.noiseBuf; s.loop = true; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + attack + dur);
     this.route(s, g, { at, dur: attack + dur, cut, cutTo, q, kind, wet, bus, pan }); s.start(at, Math.random()); s.stop(at + attack + dur + 0.05);
   }
