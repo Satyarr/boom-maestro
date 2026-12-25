@@ -29,7 +29,7 @@ export class Shell {
   // o: { id, logo, tag, lobby, hud, lobbyName, mark, manual(input, shell, dt) }   game: { start, frame, lobby, pause, quit }
   constructor(o) {
     this.o = o; $('ui').innerHTML = MARKUP(o); this.stage = new Stage($('view')); this.body = new Body(); this.key = new Set(); this.points = new Map(); this.tapped = []; this.screen = ''; this.source = null;
-    this.tracker = new Tracker((d, a, t) => this.body.update(d, a, t), k => { this.loading = k; });
+    this.tracker = new Tracker((d, a, t) => this.body.update(d, a, t), k => { this.loading = k; }); this.tracker.calm = () => this.screen !== 'hud';
     this.host = new Host(o.id, (d, a, t) => { this.body.update(d, a, t); if (this.screen === 'phone') { this.source = 'phone'; this.line(); } }, (s, why) => this.phoneState(s, why));
     this.input = { hands: [blankHand(-1), blankHand(1)], off: { x: 0, y: 0 }, present: true, taps: [], keys: this.key, points: this.points };
     this.save = {}; try { this.save = JSON.parse(localStorage.getItem(o.id)) || {}; } catch { /* first visit */ }
