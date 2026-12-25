@@ -76,8 +76,9 @@ export class Body {
   inView() { const p = this.pts; return { head: p[NOSE].v > 0.5 && p[LS].v > 0.5, room: this.width / this.aspect < 0.42 }; }
   // Menu pointer from whichever hand is raised higher, or null.
   cursor(now) {
-    if (now - this.lastSeen > 500) return null; const [a, b] = this.hands, h = !b.seen || (a.seen && a.y > b.y) ? a : b;
-    if (!h.seen || h.y < -0.55) return null; return { x: clamp(0.5 + h.x * 0.6, 0, 1), y: clamp(0.46 - h.y * 0.62, 0, 1) };
+    if (now - this.lastSeen > 500) { this.aim = false; return null; } const [a, b] = this.hands, h = !b.seen || (a.seen && a.y > b.y) ? a : b;
+    // A hand held at hip height points at the bottom of the screen; one hanging by the player's side doesn't point at all.
+    this.aim = h.seen && h.y > (this.aim ? -0.76 : -0.62); return this.aim ? { x: clamp(0.5 + h.x * 0.6, 0, 1), y: clamp(0.5 - h.y * 0.84, 0.03, 0.97) } : null;
   }
 }
 

@@ -15,7 +15,7 @@ button{font:700 1.2rem/1.2 var(--body),system-ui,sans-serif;color:var(--btnInk);
 button.main{background:var(--main);color:var(--mainInk)}
 button:focus-visible,button.hot{outline:.28rem solid var(--focus);outline-offset:.2rem;transform:scale(1.035)}
 button:active{transform:scale(.97)}
-button:disabled{opacity:.5;cursor:default}
+button:disabled,button.locked{opacity:.5;cursor:default}
 button small{display:block;font-weight:500;font-size:.95rem;opacity:.82;margin-top:.15rem}
 .quiet{background:var(--quiet);color:var(--quietInk);font-size:1rem;min-height:2.6rem;padding:.6rem 1rem}
 #sound{position:absolute;left:max(1.4rem,env(safe-area-inset-left));bottom:max(1.2rem,env(safe-area-inset-bottom))}
@@ -50,3 +50,9 @@ body[data-screen=hud] #sound,body[data-screen=frame] #sound,body[data-screen=hom
 @media (prefers-reduced-motion:reduce){#toast.on,#count.on{animation-duration:.01s}button{transition:none}}
 #phoneBack,.sheet #quit,.sheet #again2{box-shadow:inset 0 0 0 .14rem currentColor}
 #resultBody .goals>:nth-child(n+4){display:none}
+/* Hand control: the label at the bottom needs its own strip, clear of the buttons */
+#hint{white-space:normal;width:max-content;max-width:calc(100vw - 2rem);text-align:center;line-height:1.25}
+body.hands #result{padding-top:1rem;padding-bottom:5rem;gap:.9rem}body.hands #resultBody{padding-top:1.1rem;padding-bottom:1.1rem;min-height:0;flex:0 1 auto}body.hands #resultBody .big{font-size:4.6rem}body.hands #result .row{flex:none}body.hands #resultBody p{margin-bottom:.5rem}
+body[data-screen=lobby] #toast{width:max-content;max-width:92vw;padding:1rem 2rem 1.2rem;border-radius:calc(var(--r)*1.4);background:var(--sheet);color:var(--sheetInk);text-shadow:none;font-size:2.4rem;box-shadow:0 .5rem 2rem rgba(0,0,0,.4)}body[data-screen=lobby] #toast small{text-shadow:none;color:inherit}
+@media (orientation:portrait){body.hands #hint{left:auto;right:1rem;transform:none;max-width:calc(100vw - 9.4rem);padding:.5rem 1.1rem;font-size:.95rem;bottom:.8rem}body.hands #lobby #how{margin-bottom:3.9rem}body[data-screen=lobby] #toast{font-size:1.8rem;width:88vw;padding:1rem}}
+@media (orientation:landscape) and (max-height:520px){body.hands #hint{padding:.3rem 1.3rem;bottom:.3rem}}

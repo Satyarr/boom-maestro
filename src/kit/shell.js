@@ -40,7 +40,7 @@ export class Shell {
 
   // ---------- Screens ----------
   show(id) {
-    this.screen = id; document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id || (id === 'pause' && s.id === 'hud'))); document.body.dataset.screen = id; this.hot = null; this.dwell = 0; this.both = -0.6; this.rested = false;
+    this.screen = id; document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id || (id === 'pause' && s.id === 'hud'))); document.body.dataset.screen = id; this.hot = null; this.dwell = 0; this.both = -0.6; this.rested = false; this.fresh = 0.9; this.spot = null;
     if (id !== 'hud') { const b = [...$(id).querySelectorAll('button:not(:disabled)')].filter(x => x.offsetParent), f = b.find(x => x.classList.contains('main')) || (id === 'home' && TV ? $('usePhone') : b[0]); f?.focus({ preventScroll: true }); } else document.activeElement?.blur();
   }
   toast(html, ms = 1500, cls = '') { const t = $('toast'); t.innerHTML = html; t.className = ''; void t.offsetWidth; t.className = 'on ' + cls; clearTimeout(this.tt); this.tt = setTimeout(() => { t.className = ''; }, ms); }
@@ -116,16 +116,21 @@ export class Shell {
     if (this.counting) { this.counting = Math.max(0, this.counting - dt * 1.25); const n = Math.ceil(this.counting); if (n !== this.countShown) { this.countShown = n; const c = $('count'); c.textContent = n || this.o.go || 'Go'; c.className = ''; void c.offsetWidth; c.className = 'on'; snd.count(!n); if (!n) { this.counting = 0; this.game.go?.(); this.game.pause(false); } } }
     if (cam && this.screen === 'hud') { this.away = I.present ? 0 : (this.away || 0) + dt; if (this.away > 2) this.pause(true); this.pipT = (this.pipT || 0) + dt; if (this.pipT > 0.08) { this.pipT = 0; drawBody($('pip'), b, null, I.present, this.o.mark); } }
     $('pip').style.display = cam ? '' : 'none'; if (this.screen === 'pause' && this.gone && I.present) this.resume();
-    if (cam) this.point(dt, now); else { $('hand').style.opacity = 0; $('hint').className = ''; }
+    if (cam) this.point(dt, now); else { $('hand').style.opacity = 0; $('hint').className = ''; document.body.classList.remove('hands'); }
     this.game.frame(dt, now, I); this.stage.render(dt, this.sun);
+  }
+  // The button under the pointer, or one just beside it: hands in the air are never that steady
+  near(x, y) {
+    let best = null, low = innerHeight * 0.05; for (const b of [...$(this.screen).querySelectorAll('button:not(:disabled)'), $('sound')]) { if (!b.offsetParent) continue; const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) - (b === this.hot ? 12 : 0); if (d < low) { low = d; best = b; } } return best;
   }
   // Menus without touching anything: point and hold, or raise both hands for the main button
   point(dt, now) {
     const menu = !['hud', 'frame', 'phone', 'home'].includes(this.screen), c = menu && this.body.cursor(now), H = $('hand'), main = menu && $(this.screen).querySelector('button.main'), up = menu && main && this.body.present(now) && this.body.handsUp();
-    if (!up) this.rested = true; this.both = up && this.rested ? this.both + dt : Math.min(this.both, 0); if (this.both < 0) this.both = Math.min(0, this.both + dt); const k = clamp(this.both / 0.8, 0, 1); $('hint').className = menu && main ? 'on' : ''; $('hint').style.setProperty('--k', k); $('hint').textContent = this.screen === 'result' ? 'Raise both hands to play again' : this.screen === 'pause' ? 'Raise both hands to carry on' : 'Raise both hands to start';
+    if (!up) this.rested = true; this.both = up && this.rested ? this.both + dt : Math.min(this.both, 0); if (this.both < 0) this.both = Math.min(0, this.both + dt); const k = clamp(this.both / 0.8, 0, 1); $('hint').className = menu && main ? 'on' : ''; $('hint').style.setProperty('--k', k); $('hint').textContent = (this.screen === 'result' ? 'Raise both hands to play again' : this.screen === 'pause' ? 'Raise both hands to carry on' : 'Raise both hands to start') + ', or point with one hand'; document.body.classList.toggle('hands', !!(menu && main));
     if (k >= 1) { this.both = -1; snd.pick(); main.click(); return; }
-    if (!c || up) { H.style.opacity = 0; this.dwell = 0; this.hot?.classList.remove('hot'); this.hot = null; return; } this.cur ??= { ...c }; this.cur.x = mix(this.cur.x, c.x, ease(14, dt)); this.cur.y = mix(this.cur.y, c.y, ease(14, dt)); const x = this.cur.x * innerWidth, y = this.cur.y * innerHeight; H.style.opacity = 1; H.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
-    const el = document.elementFromPoint(x, y)?.closest?.('button:not(:disabled)') || null; if (el !== this.hot) { this.hot?.classList.remove('hot'); el?.classList.add('hot'); if (el) snd.hover(); this.hot = el; this.dwell = 0; } if (el) this.dwell += dt; $('ring').style.strokeDashoffset = 252 * (1 - clamp(this.dwell / 1.05, 0, 1)); if (el && this.dwell > 1.05) { this.dwell = -0.8; el.click(); }
+    if (!c || up) { this.spot = null; H.style.opacity = 0; this.dwell = 0; this.hot?.classList.remove('hot'); this.hot = null; return; } this.cur ??= { ...c }; this.cur.x = mix(this.cur.x, c.x, ease(14, dt)); this.cur.y = mix(this.cur.y, c.y, ease(14, dt)); const x = this.cur.x * innerWidth, y = this.cur.y * innerHeight; H.style.opacity = 1; H.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    // After a press (spot), the pointer has to move away before it can press again
+    const el = this.near(x, y); this.fresh = Math.max(0, (this.fresh || 0) - dt); if (this.spot && Math.hypot(x - this.spot[0], y - this.spot[1]) > innerHeight * 0.09) this.spot = null; if (el !== this.hot) { this.hot?.classList.remove('hot'); el?.classList.add('hot'); if (el) snd.hover(); this.hot = el; this.dwell = 0; } if (el && !this.fresh && !this.spot) this.dwell += dt; $('ring').style.strokeDashoffset = 252 * (1 - clamp(this.dwell / 1.05, 0, 1)); if (el && this.dwell > 1.05) { this.dwell = 0; this.spot = [x, y]; el.click(); }
   }
 }
 export { snd, clamp, mix, ease, TV, PHONE };
